@@ -18,9 +18,9 @@ Für jede Erkrankung zählt `n_orpha` alle Personen mit dem ORPHA-Kode (ORPHA: �
 
 `rel_orpha_pct = 100 * n_orpha / n_icd_code`
 
-### 2. Wie viele Personen haben den jeweiligen ICD-SE-Kode? (S. 23–24)
+### 2. Wie viele Personen haben ICD-SE-kodierte Diagnose? (S. 23–24)
 
-Für jeden ICD-SE-Kode der Datensatztabelle (`labrador-orpha_dst.xlsx`) zählt `n_icd_se` alle Personen, bei denen dieser Kode mindestens einmal dokumentiert ist. Der Nenner ist derselbe wie in Frage 1.
+Für jeden ICD-SE-Kode der Anlage 1 (`labrador-orpha_an_1.xlsx`) zählt `n_icd_se` alle Personen, bei denen dieser Kode mindestens einmal dokumentiert ist. Der Nenner ist derselbe wie in Frage 1.
 
 Das `Segment` gibt an, ob ein ICD-SE-Kode für eine oder mehrere seltene Erkrankungen steht.
 
