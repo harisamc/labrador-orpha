@@ -88,7 +88,7 @@ library(readxl)
 
 # Data Preparation
 # Load diagnosis table and select needed elements
-diagnosis <- read_csv("Diagnose.csv", col_select = c(
+diagnosis <- read_csv("./test-data/Diagnose.csv", col_select = c(
   id, patient, Condition_encounter_reference,
   Condition_code_codingIcd10gm_code, Condition_code_codingOrphanet_code
 ))
@@ -124,14 +124,14 @@ diagnosis$Condition_code_codingIcd10gm_code[rows] <- codes[1:10]
 # TODO add birth year
 # There are 50 unique pats; 
 # Load Patient table, select elements, prepare link
-person <- read_csv("Patient _ Patientin pseudonymisiert.csv",
+person <- read_csv("./test-data/Patient _ Patientin pseudonymisiert.csv",
                    col_select = c(id, Patient_gender)) |>
   transmute(id, patient = paste0("Patient/", id), Patient_gender) |>
   distinct()
 
 # Load encounter table, select elements, match the patient column
 # Condition_encounter_reference as link
-encounter <- read_csv("Fall - Kontakt mit einer Gesundheitseinrichtung.csv",
+encounter <- read_csv("./test-data/Fall - Kontakt mit einer Gesundheitseinrichtung.csv",
                  col_select = c(id, patient, Encounter_class_code)) |>
   transmute(id, patient, Condition_encounter_reference = paste0("Encounter/", id),
             Encounter_class_code, id) |>
