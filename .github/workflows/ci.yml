@@ -16,7 +16,7 @@ jobs:
     timeout-minutes: 45
 
     env:
-	LABRADOR_USE_DUMMY_DATA: "true"
+  LABRADOR_USE_DUMMY_DATA: "true"
 
     steps:
       - name: Check out repository
