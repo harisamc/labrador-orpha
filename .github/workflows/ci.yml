@@ -14,6 +14,7 @@ jobs:
     name: Run LABRADOR-ORPHA on synthetic data
     runs-on: ubuntu-24.04
     timeout-minutes: 45
+
     env:
       LABRADOR_USE_DUMMY_DATA: "true"
 
@@ -65,3 +66,38 @@ jobs:
             output/*/LABRADOR-ORPHA.log
           if-no-files-found: error
           retention-days: 7
+
+  docker:
+    name: Build, test and scan the Docker image
+    needs: analysis
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build the local image
+        run: docker compose build analysis
+
+      - name: Run the container on synthetic data
+        run: |
+          # Give the container user write access to the two mounted folders.
+          sudo install -d -o 1000 -g 1000 output work
+          docker compose run --rm -e LABRADOR_USE_DUMMY_DATA=true analysis
+          test -s output/*/report.html
+          test -s output/*/annual_counts.csv
+          grep -q 'Synthetic code modification: TRUE' output/*/LABRADOR-ORPHA.log
+
+      # Same threshold as Kalium360. Only critical findings with a fix block CI.
+      - name: Scan the Docker image with Trivy
+        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25  # v0.36.0
+        with:
+          image-ref: labrador-orpha:local
+          format: table
+          severity: CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+          timeout: 10m
