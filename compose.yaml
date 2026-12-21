@@ -1,0 +1,13 @@
+# Local test with synthetic CSV files only.
+services:
+  analysis:
+    build: .
+    image: labrador-orpha:local
+    platform: linux/amd64
+    environment:
+      LABRADOR_DIZ_NAME: "DIZ Test"
+      LABRADOR_USE_DUMMY_DATA: "false"
+    volumes:
+      - ./test-data:/data:ro
+      - ./output:/output
+      - ./work:/work

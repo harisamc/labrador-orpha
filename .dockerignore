@@ -1,0 +1,11 @@
+# Only send analysis code and the two public reference files to the build.
+**
+!main.R
+!report.Rmd
+!r-scripts/
+r-scripts/*
+!r-scripts/*.R
+!docs/
+docs/*
+!docs/tracer_reference.xlsx
+!docs/orpha_hierarchy_2026.csv

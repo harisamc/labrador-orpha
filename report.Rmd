@@ -12,9 +12,9 @@ output:
 ---
 
 ```{r setup, include=FALSE}
-# Read only the aggregate CSVs produced by this run
+# Read only the aggregate CSVs produced by this run.
 read_result <- function(file) {
-  read.csv2(file.path(params$run_dir, file), colClasses = "character",
+  read.csv2(file.path(params[["run_dir"]], file), colClasses = "character",
             stringsAsFactors = FALSE, check.names = FALSE)
 }
 annual <- read_result("annual_counts.csv")
@@ -25,15 +25,15 @@ years <- as.character(2022:2025)
 knitr::opts_chunk$set(echo = FALSE, results = "asis")
 
 # A missing code in a populated year means zero. A missing entire year gets a dash.
-counts <- function(data, column, year = data$diagnosis_year) {
+counts <- function(data, column, year = data[["diagnosis_year"]]) {
   stopifnot(!anyDuplicated(year), all(year %in% years))
   values <- rep("0", length(years))
   values[match(year, years)] <- data[[column]]
-  values[!years %in% annual$study_year] <- "–"
+  values[!years %in% annual[["study_year"]]] <- "–"
   values
 }
 
-# Table with one column per year.
+# Print a plain Markdown table with one column per year.
 show_table <- function(labels, numbers) {
   tab <- data.frame(labels, numbers)
   names(tab) <- c("Kennzahl", years)
@@ -48,17 +48,18 @@ labels <- c("Fälle im Datenbestand", "Personen im Datenbestand",
             "Personen mit passend ORPHA-codierter ICD-SE")
 fields <- c("total_encounters", "total_persons", "orpha_encounters", "orpha_persons",
             "icd_se_encounters", "icd_se_persons", "paired_encounters", "paired_persons")
-totals <- t(vapply(fields, function(f) counts(annual, f, annual$study_year), character(4)))
+totals <- t(vapply(fields, function(f) counts(annual, f, annual[["study_year"]]), character(4)))
 
-# Overall counts come directly from the distinct totals, never from adding rows
+# Overall counts come directly from the distinct totals, never from adding rows.
 show_classes <- function(data, total) {
   show_table(c("ICD-SE-Fälle insgesamt", "Ambulante ICD-SE-Fälle (AMB)",
                "Stationäre ICD-SE-Fälle (IMP)"),
              rbind(total,
-                   counts(data[data$encounter_class == "AMB", ], "n_encounter_icd_se"),
-                   counts(data[data$encounter_class == "IMP", ], "n_encounter_icd_se")))
+                   counts(data[data[["encounter_class"]] == "AMB", ], "n_encounter_icd_se"),
+                   counts(data[data[["encounter_class"]] == "IMP", ], "n_encounter_icd_se")))
 }
 ```
+
 **`r params$diz_name`**  
 Bericht erstellt am `r format(Sys.time(), "%d.%m.%Y um %H:%M:%S %Z", tz = "Europe/Berlin")`
 
