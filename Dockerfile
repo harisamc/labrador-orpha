@@ -1,8 +1,10 @@
 FROM rocker/r-ver:4.4.3
 
+# Upgrade the Ubuntu headers flagged by Trivy when installing dependencies.
 # Pandoc renders the HTML report. Keep time zone data for Berlin timestamps.
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    pandoc tzdata libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev \
+    linux-libc-dev pandoc tzdata libcurl4-openssl-dev libssl-dev libxml2-dev zlib1g-dev \
+    && dpkg-query -W linux-libc-dev \
     && rm -rf /var/lib/apt/lists/*
 
 # Install dependencies before copying code so edits can reuse this layer.
