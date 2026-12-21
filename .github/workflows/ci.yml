@@ -3,6 +3,7 @@ name: CI
 "on":
   push:
     branches: [main]
+    tags: ["v*.*.*"]
   pull_request:
   workflow_dispatch:
 
@@ -70,6 +71,9 @@ jobs:
   docker:
     name: Build, test and scan the Docker image
     needs: analysis
+    permissions:
+      contents: read
+      packages: write
     runs-on: ubuntu-24.04
     timeout-minutes: 45
 
@@ -101,3 +105,34 @@ jobs:
           ignore-unfixed: true
           exit-code: '1'
           timeout: 10m
+
+      # Publish the exact image that passed the container test and Trivy.
+      - name: Log in to GitHub Container Registry
+        if: github.event_name == 'push'
+        uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550  # v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Publish development or release image
+        if: github.event_name == 'push'
+        shell: bash
+        run: |
+          image="ghcr.io/${GITHUB_REPOSITORY,,}"
+          publish() {
+            docker tag labrador-orpha:local "$image:$1"
+            docker push "$image:$1"
+          }
+
+          if [[ "$GITHUB_REF" == refs/heads/main ]]; then
+            publish dev
+          elif [[ "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            publish "$GITHUB_REF_NAME"
+            # Only the highest stable Git tag can update latest.
+            highest=$(git ls-remote --tags --refs origin | cut -d/ -f3- |
+              grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -1)
+            if [[ "$GITHUB_REF_NAME" == "$highest" ]]; then
+              publish latest
+            fi
+          fi
