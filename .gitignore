@@ -1,0 +1,20 @@
+# macOS
+.DS_Store
+
+# R
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+*.Rproj
+
+# Generated analysis results
+output/
+
+# DuckDB working directory
+work/
+*.duckdb
+*.duckdb.wal
+
+# Local configuration
+.env

@@ -1,0 +1,105 @@
+---
+title: "LABRADOR-ORPHA"
+lang: de
+params:
+  run_dir: "."
+  diz_name: "DIZ X"
+output:
+  html_document:
+    theme: null
+    highlight: null
+    mathjax: null
+---
+
+```{r setup, include=FALSE}
+# Read only the aggregate CSVs produced by this run
+read_result <- function(file) {
+  read.csv2(file.path(params$run_dir, file), colClasses = "character",
+            stringsAsFactors = FALSE, check.names = FALSE)
+}
+annual <- read_result("annual_counts.csv")
+icd <- read_result("orpha_quote.csv")
+disorders <- read_result("orpha_disorder_counts.csv")
+classes <- read_result("icd_se_by_class.csv")
+years <- as.character(2022:2025)
+knitr::opts_chunk$set(echo = FALSE, results = "asis")
+
+# A missing code in a populated year means zero. A missing entire year gets a dash.
+counts <- function(data, column, year = data$diagnosis_year) {
+  stopifnot(!anyDuplicated(year), all(year %in% years))
+  values <- rep("0", length(years))
+  values[match(year, years)] <- data[[column]]
+  values[!years %in% annual$study_year] <- "–"
+  values
+}
+
+# Table with one column per year.
+show_table <- function(labels, numbers) {
+  tab <- data.frame(labels, numbers)
+  names(tab) <- c("Kennzahl", years)
+  print(knitr::kable(tab, format = "pipe", row.names = FALSE, align = "lrrrr"))
+  cat("\n\n")
+}
+
+labels <- c("Fälle im Datenbestand", "Personen im Datenbestand",
+            "ORPHA-codierte Fälle", "ORPHA-codierte Personen",
+            "ICD-SE-Fälle", "Personen mit ICD-SE",
+            "Passend ORPHA-codierte ICD-SE-Fälle",
+            "Personen mit passend ORPHA-codierter ICD-SE")
+fields <- c("total_encounters", "total_persons", "orpha_encounters", "orpha_persons",
+            "icd_se_encounters", "icd_se_persons", "paired_encounters", "paired_persons")
+totals <- t(vapply(fields, function(f) counts(annual, f, annual$study_year), character(4)))
+
+# Overall counts come directly from the distinct totals, never from adding rows
+show_classes <- function(data, total) {
+  show_table(c("ICD-SE-Fälle insgesamt", "Ambulante ICD-SE-Fälle (AMB)",
+               "Stationäre ICD-SE-Fälle (IMP)"),
+             rbind(total,
+                   counts(data[data$encounter_class == "AMB", ], "n_encounter_icd_se"),
+                   counts(data[data$encounter_class == "IMP", ], "n_encounter_icd_se")))
+}
+```
+**`r params$diz_name`**  
+Bericht erstellt am `r format(Sys.time(), "%d.%m.%Y um %H:%M:%S %Z", tz = "Europe/Berlin")`
+
+## Studienprotokoll: Tabelle 5-1. Quantitative Analyse der DIZ-Daten
+
+```{r annual}
+show_table(labels, totals)
+```
+
+## Studienprotokoll: Tabelle 5-2. ICD-SE-Fälle nach Kontaktklasse
+
+```{r classes}
+show_classes(classes[classes$icd10gm_code == "ALL", ], totals[5, ])
+```
+
+Die Gesamtzahl umfasst alle Kontaktklassen. IMP kann auch teilstationäre Fälle enthalten. Weitere Klassen stehen in `icd_se_by_class.csv`.
+
+Eine **0** bedeutet keine Beobachtung bei vorhandenen Jahresdaten. Ein **–** bedeutet, dass es in diesem Jahr keine eingeschlossenen Diagnosen gab.
+
+## Tabelle 5-1 nach ORPHA-Disorder
+
+```{r disorders}
+if (!nrow(disorders)) cat("Keine zugeordneten Erkrankungen.\n")
+for (code in unique(disorders$disorder_orphacode)) {
+  d <- disorders[disorders$disorder_orphacode == code, ]
+  cat("### ORPHA", code, "–", d$disorder_text[1], "\n\n")
+  show_table(labels[3:4], rbind(counts(d, "encounters"), counts(d, "persons")))
+}
+```
+
+## Tabellen 5-1 und 5-2 nach ICD-SE-Kode
+
+```{r icd}
+if (!nrow(icd)) cat("Keine ICD-SE-Fälle.\n")
+for (code in unique(icd$icd10gm_code)) {
+  d <- icd[icd$icd10gm_code == code, ]
+  cat("###", code, "– Segment", d$segment[1], "\n\n")
+  total <- counts(d, "n_encounter_icd_se")
+  show_table(labels[5:8], rbind(total, counts(d, "n_person_icd_se"),
+                              counts(d, "n_encounter_icd_se_mit_orpha"),
+                              counts(d, "n_person_icd_se_mit_orpha")))
+  show_classes(classes[classes$icd10gm_code == code, ], total)
+}
+```
