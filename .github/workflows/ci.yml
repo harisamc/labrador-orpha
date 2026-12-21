@@ -17,12 +17,12 @@ jobs:
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
           persist-credentials: false
 
       - name: Set up R
-        uses: r-lib/actions/setup-r@v2
+        uses: r-lib/actions/setup-r@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05  # v2.14.0
         with:
           r-version: '4.4.3'
           use-public-rspm: true
@@ -33,22 +33,28 @@ jobs:
           files <- c("main.R", list.files("r-scripts", pattern = "[.]R$", full.names = TRUE))
           for (file in files) parse(file = file)
 
-      - uses: r-lib/actions/setup-pandoc@v2
+      - name: Set up Pandoc for report.Rmd
+        uses: r-lib/actions/setup-pandoc@f9a764fea8d5c63df6ef9a5c7795bf7deb5d7e05  # v2.14.0
 
       - name: Install R packages
         shell: Rscript {0}
         run: install.packages(c("DBI", "duckdb", "readr", "readxl", "dplyr", "knitr", "rmarkdown"))
 
-      - name: Run analysis and check outputs
+      - name: Run analysis on synthetic test data
         run: |
           mkdir -p "$HOME/.duckdb"
           Rscript main.R
-          test -s output/*/report.html
-          test -s output/*/annual_counts.csv
-          test -s output/*/LABRADOR-ORPHA.log
+
+      - name: Check report, CSV files and log
+        run: |
+          for file in report.html LABRADOR-ORPHA.log annual_counts.csv orpha_quote.csv \
+                      orpha_counts.csv orpha_disorder_counts.csv icd_se_by_class.csv non_reported_codes.csv
+          do
+            test -s output/*/"$file" || { echo "Missing or empty file: $file"; exit 1; }
+          done
 
       - name: Save synthetic results for download
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
           name: labrador-orpha-test-results
           path: |
