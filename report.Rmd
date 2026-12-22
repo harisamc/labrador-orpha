@@ -21,6 +21,7 @@ annual <- read_result("annual_counts.csv")
 icd <- read_result("orpha_quote.csv")
 disorders <- read_result("orpha_disorder_counts.csv")
 classes <- read_result("icd_se_by_class.csv")
+classes_total <- read_result("icd_se_by_class_total.csv")
 years <- as.character(2022:2025)
 knitr::opts_chunk$set(echo = FALSE, results = "asis")
 
@@ -72,10 +73,10 @@ show_table(labels, totals)
 ## Studienprotokoll: Tabelle 5-2. ICD-SE-Fälle nach Kontaktklasse
 
 ```{r classes}
-show_classes(classes[classes$icd10gm_code == "ALL", ], totals[5, ])
+show_classes(classes_total, totals[5, ])
 ```
 
-Die Gesamtzahl umfasst alle Kontaktklassen. IMP kann auch teilstationäre Fälle enthalten. Weitere Klassen stehen in `icd_se_by_class.csv`.
+Die Gesamtzahl umfasst alle Kontaktklassen. IMP kann auch teilstationäre Fälle enthalten. Weitere Kontaktklassen stehen in `icd_se_by_class_total.csv`.
 
 Eine **0** bedeutet keine Beobachtung bei vorhandenen Jahresdaten. Ein **–** bedeutet, dass es in diesem Jahr keine eingeschlossenen Diagnosen gab.
 

@@ -208,9 +208,10 @@ query_tables <- function(con, log_file) {
            END AS encounter_class
     FROM periods
     GROUP BY patient, ref")
-
-  # Entries with "ALL" count across tracers directly. A person with two tracers counts once. TODO CHECK
-  # Include zero rows for each year, class and tracer. A zero denominator gives NA.
+  # Count distinct encounters and persons by diagnosis year and encounter class,
+  # both per ICD-SE code and across all ICD-SE codes ("ALL").
+  # Calculate the corresponding counts with matching ORPHA codes and ORPHA quotes.
+  # Overall counts are exported separately to avoid double counting across tracers.
   by_class <- dbGetQuery(con, "
     WITH classified AS (
       SELECT c.yr, c.patient, c.ref, t.segment, c.icd, c.paired, e.encounter_class
@@ -251,18 +252,29 @@ query_tables <- function(con, log_file) {
     missing_codes("ORPHA", reference$orpha, by_orpha$orphacode),
     missing_codes("DISORDER", reference$disorder_code, by_disorder$disorder_orphacode)
   )
-
   save_counts <- function(data, filename) {
     path <- file.path(dirname(log_file), filename)
     write.csv2(data, path, row.names = FALSE, na = "NA")
     write_log(paste("Saved", path), log_file)
   }
+  
   save_counts(annual, "annual_counts.csv")
   save_counts(orpha_quote, "orpha_quote.csv")
   save_counts(by_orpha, "orpha_counts.csv")
   save_counts(by_disorder, "orpha_disorder_counts.csv")
   save_counts(non_reported, "non_reported_codes.csv")
-  save_counts(by_class, "icd_se_by_class.csv")
+  # Counts per ICD-SE code and encounter class
+  save_counts(
+    subset(by_class, icd10gm_code != "ALL"),
+    "icd_se_by_class.csv"
+  )
+  
+  # Overall distinct counts per encounter class across all ICD-SE codes
+  save_counts(
+    subset(by_class, icd10gm_code == "ALL",
+           select = -c(segment, icd10gm_code)),
+    "icd_se_by_class_total.csv"
+  )
   #browser()  # Pause execution to inspect intermediate tables
   #orpha_quote
 }

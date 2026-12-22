@@ -62,7 +62,8 @@ Jeder Lauf erzeugt unter `output/` einen neuen Ordner mit Zeitstempel. Öffnen S
 | `orpha_counts.csv` | Fälle und Personen je dokumentiertem ORPHA-Kode und Jahr |
 | `orpha_disorder_counts.csv` | Fälle und Personen je Erkrankung einschließlich zugeordneter Subtypen |
 | `orpha_quote.csv` | Fälle und Personen je ICD-SE-Kode, passende Paare und fallbezogene ORPHA-Quote |
-| `icd_se_by_class.csv` | Fall- und Personenzahlen sowie Quoten nach Kontaktklasse, insgesamt und je ICD-SE-Kode |
+| `icd_se_by_class.csv` | Fall- und Personenzahlen sowie ORPHA-Quoten nach Kontaktklasse und ICD-SE-Kode |
+| `icd_se_by_class_total.csv` | Fall- und Personenzahlen sowie ORPHA-Quoten nach Kontaktklasse über alle ICD-SE-Kodes hinweg |
 | `non_reported_codes.csv` | Referenzkodes ohne Vorkommen im gesamten Auswertungszeitraum |
 
 Im Bericht bedeutet **0**, dass im betreffenden Jahr Diagnosen eingeschlossen wurden, aber kein Treffer für diese Zeile vorlag. Ein **–** bedeutet, dass es in diesem Jahr keine eingeschlossenen Diagnosen gab.
