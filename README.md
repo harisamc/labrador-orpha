@@ -18,12 +18,12 @@ cd labrador-orpha
 mkdir -p output work
 ```
 
-### Starten mit Docker
+### 2. Starten mit Docker
 
 Voraussetzung: Docker ist installiert und läuft.
 
 1. Repository herunterladen und in den Projektordner wechseln.
-2. Analyse starten:
+2. Default Analyse starten:
 
    ```bash
    docker compose run --build --rm analysis
