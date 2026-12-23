@@ -98,17 +98,12 @@ load_tracer_reference <- function(con, path, log_file) {
 
 # Load ORPHA codes and their corresponding parent disorders
 load_orpha_hierarchy <- function(con, path, log_file) {
-  
   if (!file.exists(path)) {
     stop("ORPHA hierarchy file not found: ", path, call. = FALSE)
   }
-  
   hierarchy <- readr::read_csv(path, col_types = cols(.default = col_character()))
-  
   DBI::dbWriteTable(con, "orpha_hierarchy", hierarchy)
-  
   write_log(paste("Loaded orpha_hierarchy | columns:",
                   paste(names(hierarchy), collapse = ", ")), log_file)
-  
   invisible(TRUE)
 }

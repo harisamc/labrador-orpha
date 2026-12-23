@@ -112,8 +112,7 @@ Die [ORPHA-Hierarchie](docs/orpha_hierarchy_2026.csv) ordnet Subtypen der überg
 
 ## Analysebeschreibung
 
-Die [Analysebeschreibung](Analysebeschreibung_LABRADOR-ORPHA.md) erläutert den Ablauf, die Datenprüfung und die Abhängigkeiten. Die [Zählregeln](docs/LABRADOR-ORPHA_Zaehlregeln.html) enthalten die SQL-Abfragen zu den einzelnen Kennzahlen. Öffnen Sie die HTML-Datei lokal im Browser und klicken Sie auf eine Kennzahl.
-
+Die [Analysebeschreibung](Analysebeschreibung_LABRADOR-ORPHA.md) erläutert den Ablauf, die Datenprüfung und die Abhängigkeiten. 
 ## Fragestellungen
 
 Die Seitenangaben beziehen sich auf das [Studienprotokoll](docs/labrador-orpha_sp.pdf). In die Jahresauswertung gehen nur Diagnosen ein, die derselben Person und demselben Fall zugeordnet sind und zwischen Fallbeginn und Fallende liegen. Beide Grenztage zählen mit.

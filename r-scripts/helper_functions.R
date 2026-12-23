@@ -169,7 +169,6 @@ check_input_headers <- function(data_dir, log_file) {
   invisible(TRUE)
 }
 
-# Run a step, log its outcome, and return its result
 # Run a step, measure execution time, log its outcome and return its result
 run_step <- function(label, action, log_file) {
   write_log(paste("START", label), log_file)

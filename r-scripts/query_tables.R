@@ -114,7 +114,7 @@ query_tables <- function(con, log_file) {
     CREATE TEMP VIEW annual_dx AS
     SELECT yr, patient, ref, icd, orpha FROM checked_dx WHERE reason = 'included'")
 
-  # An ICD-SE code is paired if the mapped ORPHA code is recorded
+  # An ICD-SE code is marked as paired if the mapped ORPHA code is recorded
   # for the same patient, encounter, and diagnosis year
   dbExecute(con, "
     CREATE TEMP TABLE icd_cases AS
@@ -233,7 +233,7 @@ query_tables <- function(con, log_file) {
     GROUP BY c.yr, c.encounter_class, c.segment, c.icd
     ORDER BY c.yr, c.encounter_class, c.segment NULLS FIRST, c.icd")
 
-  # Which reference codes never occurred across the entire study?
+  # Count which reference codes never occurre across the entire study
   # Compare with the small result tables, without scanning diagnoses again.
   reference <- dbGetQuery(con, "
     SELECT DISTINCT p.orpha, h.DISORDER_ORPHACODE AS disorder_code
