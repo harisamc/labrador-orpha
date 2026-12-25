@@ -23,8 +23,12 @@ ENV LABRADOR_DATA_DIR=/data \
     TZ=Europe/Berlin \
     HOME=/tmp/labrador
 
-RUN mkdir -p /data /output /work "$HOME/.duckdb" \
-    && chown -R 1000:1000 /output /work "$HOME"
+# Create a non-root user and group and assign directory ownership
+RUN groupadd --gid 1000 labrador \
+    && useradd --uid 1000 --gid labrador --no-create-home \
+       --home-dir "$HOME" --shell /usr/sbin/nologin labrador \
+    && mkdir -p /data /output /work "$HOME/.duckdb" \
+    && chown -R labrador:labrador /output /work "$HOME"
 
 USER 1000:1000
 CMD ["Rscript", "main.R"]
